@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TicTacToe</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: #0a0f0d;
+            color: #00ff66;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        header {
+            width: 100%;
+            max-width: 650px;
+            text-align: left;
+            margin-top: 20px;
+            border-bottom: 2px dashed #00ff66;
+            padding-bottom: 15px;
+        }
+
+        .brand {
+            font-size: 28px;
+            font-weight: bold;
+            text-transform: lowercase;
+            letter-spacing: -1px;
+            text-shadow: 0 0 8px rgba(0, 255, 102, 0.4);
+        }
+
+        .status-bar {
+            font-size: 11px;
+            color: #008833;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        main {
+            width: 100%;
+            max-width: 650px;
+            background: #111814;
+            border: 3px solid #00ff66;
+            box-shadow: 8px 8px 0px #00441b;
+            padding: 25px;
+            margin-top: 30px;
+            margin-bottom: 40px;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            background: #00ff66;
+            color: #0a0f0d;
+            padding: 4px 8px;
+            display: inline-block;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .mode-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            background: #1a241f;
+            border: 2px solid #00441b;
+            color: #008833;
+            padding: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .mode-btn:hover {
+            border-color: #00ff66;
+            color: #00ff66;
+        }
+
+        .mode-btn.active {
+            background: #00ff66;
+            color: #0a0f0d;
+            border-color: #00ff66;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.3);
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            background: #070a08;
+            border: 2px solid #00441b;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .score-block label {
+            display: block;
+            font-size: 11px;
+            color: #008833;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+
+        .score-block span {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        #score-x {
+            color: #00ff66;
+        }
+
+        #score-o {
+            color: #ffffff;
+        }
+
+        .status-display {
+            font-size: 13px;
+            color: #00ff66;
+            text-transform: uppercase;
+            background: #070a08;
+            border: 2px solid #00441b;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+        }
+
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            max-width: 320px;
+            margin: 0 auto 25px auto;
+        }
+
+        .matrix-cell {
+            aspect-ratio: 1;
+            background: #070a08;
+            border: 2px solid #00441b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 38px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.1s;
+        }
+
+        .matrix-cell:hover {
+            border-color: #00ff66;
+            background: #111814;
+        }
+
+        .matrix-cell.active-x {
+            color: #00ff66;
+            text-shadow: 0 0 8px rgba(0, 255, 102, 0.6);
+        }
+
+        /* O Token white balance configuration */
+        .matrix-cell.active-o {
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+            border-color: #ffffff;
+        }
+
+        .action-btn {
+            width: 100%;
+            background: #00ff66;
+            color: #0a0f0d;
+            border: none;
+            padding: 14px;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px #00441b;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .action-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #00441b;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 15, 13, 0.85);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-box {
+            background: #111814;
+            border: 3px solid #00ff66;
+            box-shadow: 0 0 20px rgba(0, 255, 102, 0.3);
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            background: #00ff66;
+            color: #0a0f0d;
+            padding: 4px 8px;
+            display: inline-block;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .modal-msg {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        footer {
+            width: 100%;
+            max-width: 650px;
+            margin-top: auto;
+            padding: 40px 0 20px 0;
+            text-align: center;
+            font-size: 12px;
+            color: #00441b;
+        }
+
+        footer a {
+            color: #008833;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+
+        footer a:hover {
+            color: #00ff66;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">TicTacToe</div>
+        <div class="status-bar">Status: Game Matrix Active // Sub-Routine: tictactoe workspace</div>
+    </header>
+
+    <main>
+        <div class="panel-title">tictactoe configuration</div>
+
+        <div class="mode-container">
+            <button id="mode-pvp" class="mode-btn" onclick="switchGameMode('pvp')">Local Mode</button>
+            <button id="mode-ai" class="mode-btn active" onclick="switchGameMode('ai')">AI Mode</button>
+        </div>
+
+        <div class="scoreboard">
+            <div class="score-block">
+                <label>Register.X</label>
+                <span id="score-x">0</span>
+            </div>
+            <div class="score-block">
+                <label>Tie.Log</label>
+                <span id="score-ties">0</span>
+            </div>
+            <div class="score-block">
+                <label>Register.O</label>
+                <span id="score-o">0</span>
+            </div>
+        </div>
+
+        <div id="status-readout" class="status-display">SYSTEM STATUS // USER X TURN INPUT</div>
+
+        <div class="matrix-grid">
+            <div class="matrix-cell" data-index="0" onclick="cellSelectionTrigger(0)"></div>
+            <div class="matrix-cell" data-index="1" onclick="cellSelectionTrigger(1)"></div>
+            <div class="matrix-cell" data-index="2" onclick="cellSelectionTrigger(2)"></div>
+            <div class="matrix-cell" data-index="3" onclick="cellSelectionTrigger(3)"></div>
+            <div class="matrix-cell" data-index="4" onclick="cellSelectionTrigger(4)"></div>
+            <div class="matrix-cell" data-index="5" onclick="cellSelectionTrigger(5)"></div>
+            <div class="matrix-cell" data-index="6" onclick="cellSelectionTrigger(6)"></div>
+            <div class="matrix-cell" data-index="7" onclick="cellSelectionTrigger(7)"></div>
+            <div class="matrix-cell" data-index="8" onclick="cellSelectionTrigger(8)"></div>
+        </div>
+
+        <button class="action-btn" onclick="flushGameMatrix()">Reset Run Scoreboard</button>
+    </main>
+
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-title">System Alert</div>
+            <div id="modal-msg" class="modal-msg">X Wins Match Process</div>
+            <button class="action-btn" onclick="rebootCoreGame()">Reboot Core Game</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 tictactoe. All rights reserved.</p>
+        <p style="margin-top: 8px;">
+            <a href="https://github.com/benjaminjalani" target="_blank">GitHub</a>
+            <a href="https://www.benjaminjalani.in" target="_blank">Visit Developer</a>
+        </p>
+    </footer>
+
+    <script>
+        let virtualBoard = ["", "", "", "", "", "", "", "", ""];
+        let workingTurn = "X";
+        let sessionLive = true;
+        
+        // Initializing with 'ai' game execution as the operational default
+        let activeMode = "ai"; 
+        
+        let registers = { X: 0, O: 0, ties: 0 };
+
+        const winMaps = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function switchGameMode(mode) {
+            activeMode = mode;
+            document.getElementById('mode-pvp').classList.toggle('active', mode === 'pvp');
+            document.getElementById('mode-ai').classList.toggle('active', mode === 'ai');
+            flushGameMatrix();
+        }
+
+        function cellSelectionTrigger(index) {
+            if (virtualBoard[index] !== "" || !sessionLive) return;
+
+            processMoveSequence(index, workingTurn);
+
+            if (evaluateWinCondition(virtualBoard, workingTurn)) {
+                terminateSession(`Process Terminated: Winner Node [${workingTurn}]`, workingTurn);
+                return;
+            }
+
+            if (virtualBoard.every(cell => cell !== "")) {
+                terminateSession("Process Terminated: Matrix Stack Tie", "tie");
+                return;
+            }
+
+            workingTurn = workingTurn === "X" ? "O" : "X";
+            document.getElementById('status-readout').textContent = `SYSTEM STATUS // USER ${workingTurn} TURN INPUT`;
+
+            if (activeMode === "ai" && workingTurn === "O" && sessionLive) {
+                setTimeout(computeOptimizedAiPath, 250);
+            }
+        }
+
+        function processMoveSequence(index, targetToken) {
+            virtualBoard[index] = targetToken;
+            const element = document.querySelector(`.matrix-cell[data-index="${index}"]`);
+            element.textContent = targetToken;
+            element.classList.add(targetToken === "X" ? "active-x" : "active-o");
+        }
+
+        function evaluateWinCondition(boardState, currentToken) {
+            return winMaps.some(map => map.every(idx => boardState[idx] === currentToken));
+        }
+
+        function terminateSession(readoutText, outcome) {
+            sessionLive = false;
+            document.getElementById('status-readout').textContent = readoutText;
+
+            if (outcome === "X") registers.X++;
+            else if (outcome === "O") registers.O++;
+            else registers.ties++;
+
+            updateRegisterDisplays();
+
+            const popUpText = outcome === "tie" ? "Result Stack: Match Tie" : `Result Stack: Node [${outcome}] Wins`;
+            document.getElementById('modal-msg').textContent = popUpText;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+
+        function updateRegisterDisplays() {
+            document.getElementById('score-x').textContent = registers.X;
+            document.getElementById('score-o').textContent = registers.O;
+            document.getElementById('score-ties').textContent = registers.ties;
+        }
+
+        function rebootCoreGame() {
+            virtualBoard = ["", "", "", "", "", "", "", "", ""];
+            sessionLive = true;
+            workingTurn = "X";
+            document.getElementById('status-readout').textContent = "SYSTEM STATUS // USER X TURN INPUT";
+            document.getElementById('modal-overlay').classList.add('hidden');
+
+            document.querySelectorAll('.matrix-cell').forEach(cell => {
+                cell.textContent = "";
+                cell.classList.remove('active-x', 'active-o');
+            });
+        }
+
+        function flushGameMatrix() {
+            registers = { X: 0, O: 0, ties: 0 };
+            updateRegisterDisplays();
+            rebootCoreGame();
+        }
+
+        function computeOptimizedAiPath() {
+            let topRating = -Infinity;
+            let designatedIndex;
+
+            for (let i = 0; i < virtualBoard.length; i++) {
+                if (virtualBoard[i] === "") {
+                    virtualBoard[i] = "O";
+                    let rating = executeTreeEvaluation(virtualBoard, 0, false);
+                    virtualBoard[i] = "";
+                    if (rating > topRating) {
+                        topRating = rating;
+                        designatedIndex = i;
+                    }
+                }
+            }
+            cellSelectionTrigger(designatedIndex);
+        }
+
+        function executeTreeEvaluation(simulatedBoard, generation, stepMaximizing) {
+            if (evaluateWinCondition(simulatedBoard, "O")) return 10 - generation;
+            if (evaluateWinCondition(simulatedBoard, "X")) return generation - 10;
+            if (simulatedBoard.every(cell => cell !== "")) return 0;
+
+            if (stepMaximizing) {
+                let topRating = -Infinity;
+                for (let i = 0; i < simulatedBoard.length; i++) {
+                    if (simulatedBoard[i] === "") {
+                        simulatedBoard[i] = "O";
+                        let score = executeTreeEvaluation(simulatedBoard, generation + 1, false);
+                        simulatedBoard[i] = "";
+                        topRating = Math.max(score, topRating);
+                    }
+                }
+                return topRating;
+            } else {
+                let lowestRating = Infinity;
+                for (let i = 0; i < simulatedBoard.length; i++) {
+                    if (simulatedBoard[i] === "") {
+                        simulatedBoard[i] = "X";
+                        let score = executeTreeEvaluation(simulatedBoard, generation + 1, true);
+                        simulatedBoard[i] = "";
+                        lowestRating = Math.min(score, lowestRating);
+                    }
+                }
+                return lowestRating;
+            }
+        }
+    </script>
+</body>
+</html>
